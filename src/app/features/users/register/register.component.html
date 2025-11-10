@@ -1,0 +1,134 @@
+<div>
+  <form [formGroup]="formRegister" (ngSubmit)="save()">
+    <div class="form-group">
+      <label>First Name</label>
+      <input type="text" name="fName" class="form-control"
+             formControlName="firstName">
+    </div>
+    <div class="alert alert-danger" *ngIf="formRegister.get('firstName')?.invalid && formRegister.get('firstName')?.touched">
+      <div *ngIf="formRegister.get('firstName')?.hasError('required')">
+        This field is required
+      </div>
+      <div *ngIf="formRegister.get('firstName')?.hasError('minlength')">
+        Please give a valid name with 3 char
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Last Name</label>
+      <input type="text" name="lName" class="form-control"
+             formControlName="lastName">
+    </div>
+    <div class="alert alert-danger" *ngIf="formRegister.get('lastName')?.invalid && formRegister.get('lastName')?.touched">
+      <div *ngIf="formRegister.get('lastName')?.hasError('required')">
+        This field is required
+      </div>
+      <div *ngIf="formRegister.get('lastName')?.hasError('minlength')">
+        Please give a valid name with 3 char
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" name="email" class="form-control"
+             formControlName="email">
+    </div>
+    <div class="alert alert-danger" *ngIf="formRegister.get('email')?.invalid && formRegister.get('email')?.touched">
+      <div *ngIf="formRegister.get('email')?.hasError('required')">
+        This field is required
+      </div>
+      <div *ngIf="formRegister.get('email')?.hasError('pattern')">
+        Please enter a valid email address (e.g., user&#64;example.com)
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" name="psw" class="form-control"
+             formControlName="password">
+    </div>
+    <div class="alert alert-danger" *ngIf="formRegister.get('password')?.invalid && formRegister.get('password')?.touched">
+      <div *ngIf="formRegister.get('password')?.hasError('required')">
+        This field is required
+      </div>
+      <div *ngIf="formRegister.get('password')?.hasError('minlength')">
+        Password must be at least 8 characters long
+      </div>
+      <div *ngIf="formRegister.get('password')?.hasError('pattern')">
+        Password must contain at least one lowercase, one uppercase, one digit, and one special character (&#64;$!%*?&)
+      </div>
+    </div>
+
+    <!-- Address Section -->
+    <div formGroupName="address">
+      <h5>Address</h5>
+      <div class="form-group">
+        <label>Street</label>
+        <input type="text" class="form-control" formControlName="street">
+      </div>
+      <div class="alert alert-danger" *ngIf="formRegister.get('address')?.get('street')?.invalid && formRegister.get('address')?.get('street')?.touched">
+        <div *ngIf="formRegister.get('address')?.get('street')?.hasError('required')">
+          This field is required
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>City</label>
+        <input type="text" class="form-control" formControlName="city">
+      </div>
+      <div class="alert alert-danger" *ngIf="formRegister.get('address')?.get('city')?.invalid && formRegister.get('address')?.get('city')?.touched">
+        <div *ngIf="formRegister.get('address')?.get('city')?.hasError('required')">
+          This field is required
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>State</label>
+        <input type="text" class="form-control" formControlName="state">
+      </div>
+      <div class="alert alert-danger" *ngIf="formRegister.get('address')?.get('state')?.invalid && formRegister.get('address')?.get('state')?.touched">
+        <div *ngIf="formRegister.get('address')?.get('state')?.hasError('required')">
+          This field is required
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Zip Code</label>
+        <input type="text" class="form-control" formControlName="zip">
+      </div>
+      <div class="alert alert-danger" *ngIf="formRegister.get('address')?.get('zip')?.invalid && formRegister.get('address')?.get('zip')?.touched">
+        <div *ngIf="formRegister.get('address')?.get('zip')?.hasError('required')">
+          This field is required
+        </div>
+        <div *ngIf="formRegister.get('address')?.get('zip')?.hasError('pattern')">
+          Please enter a valid ZIP code (e.g., 12345 or 12345-6789)
+        </div>
+      </div>
+    </div>
+
+    <!-- Phones Section -->
+    <div formArrayName="phones">
+      <h5>Phone Numbers</h5>
+      <div *ngFor="let phone of phonesArray.controls; let i = index" [formControlName]="i">
+        <div class="form-group">
+          <label>Phone {{i + 1}}</label>
+          <input type="tel" class="form-control" [formControlName]="i">
+          <button type="button" class="btn btn-danger btn-sm mt-1" (click)="removePhone(i)" *ngIf="phonesArray.controls.length > 1">
+            Remove
+          </button>
+        </div>
+        <div class="alert alert-danger" *ngIf="phonesArray.at(i)?.invalid && phonesArray.at(i)?.touched">
+          <div *ngIf="phonesArray.at(i)?.hasError('required')">
+            This field is required
+          </div>
+          <div *ngIf="phonesArray.at(i)?.hasError('pattern')">
+            Please enter a valid phone number (e.g., +1234567890)
+          </div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-secondary" (click)="addPhone()">Add Phone</button>
+    </div>
+
+    <input type="submit" value="Save" class="btn btn-primary mt-3" [disabled]="formRegister.invalid">
+  </form>
+</div>
