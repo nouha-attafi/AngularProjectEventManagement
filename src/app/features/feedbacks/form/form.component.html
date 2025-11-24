@@ -1,1 +1,105 @@
-<p>form works!</p>
+<!-- src/app/features/feedbacks/form/form.component.html -->
+<div class="feedback-container">
+  <div class="feedback-header text-center mb-4">
+    <h2 class="feedback-title">💬 Comments for this Event</h2>
+    <p class="text-muted">Share your thoughts and rate your experience!</p>
+  </div>
+
+  <!-- Feedbacks List -->
+  <div class="feedbacks-list">
+    <div class="row justify-content-center">
+      <ng-container *ngFor="let feedback of feedbacks$ | async; trackBy: trackById">
+        <div class="col-md-8 mb-3">
+          <div class="feedback-card shadow-sm rounded-3 border-0">
+            <div class="card-body p-4">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="stars mb-1">
+                  <span *ngFor="let star of getStars(feedback.rate)" 
+                        [class.filled-star]="star === '★'" 
+                        class="star me-1 fs-5">
+                    {{ star }}
+                  </span>
+                </div>
+                <small class="text-muted">{{ feedback.date | date:'short' }}</small>
+              </div>
+              <p class="feedback-content mb-3">{{ feedback.content }}</p>
+              <div class="action-buttons d-flex gap-2" *ngIf="feedback.id_user === currentUserId">
+                <button class="btn btn-sm btn-outline-primary rounded-pill px-3" 
+                        (click)="onEdit(feedback)">
+                  ✏️ Edit
+                </button>
+                <button class="btn btn-sm btn-outline-danger rounded-pill px-3" 
+                        (click)="onDelete(feedback.id!)">
+                  🗑️ Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+
+  <!-- Feedback Form -->
+  <div class="feedback-form mt-5">
+    <div class="row justify-content-center">
+      <div class="col-md-8">
+        <div class="card feedback-form-card shadow-lg rounded-3 border-0">
+          <div class="card-body p-4">
+            <h5 class="card-title mb-3" [class.text-primary]="!editingId" [class.text-warning]="editingId">
+              {{ editingId ? '✏️ Edit Your Comment' : '💭 Add a New Comment' }}
+            </h5>
+            <form [formGroup]="feedbackForm" (ngSubmit)="onSubmit()">
+              <div class="mb-3">
+                <label for="content" class="form-label fw-semibold">Your Thoughts</label>
+                <textarea class="form-control rounded-3" id="content" rows="4"
+                          formControlName="content" 
+                          placeholder="What did you think about this event? Be honest and fun! 😊"
+                          [class.is-invalid]="feedbackForm.get('content')?.invalid && feedbackForm.get('content')?.touched"></textarea>
+                <div class="invalid-feedback" *ngIf="feedbackForm.get('content')?.hasError('required')">
+                  Comment is required!
+                </div>
+                <div class="invalid-feedback" *ngIf="feedbackForm.get('content')?.hasError('minlength')">
+                  Comment must be at least 5 characters.
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="rate" class="form-label fw-semibold">Your Rating</label>
+                <div class="input-group">
+                  <input type="number" class="form-control rounded-start-3" id="rate"
+                         formControlName="rate" min="1" max="5"
+                         [class.is-invalid]="feedbackForm.get('rate')?.invalid && feedbackForm.get('rate')?.touched">
+                  <span class="input-group-text rounded-end-3 bg-light">
+                    <div class="stars-preview">
+                      <span *ngFor="let star of getStars(feedbackForm.get('rate')?.value || 1)" 
+                            [class.filled-star]="star === '★'" 
+                            class="star me-1 fs-6">
+                        {{ star }}
+                      </span>
+                    </div>
+                  </span>
+                </div>
+                <div class="invalid-feedback" *ngIf="feedbackForm.get('rate')?.hasError('required')">
+                  Rating is required!
+                </div>
+                <div class="form-text">Rate from 1 to 5 stars 🌟</div>
+              </div>
+              <div class="d-flex gap-2 justify-content-end">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-4" 
+                        (click)="resetForm()" *ngIf="editingId">
+                  Cancel
+                </button>
+                <button type="submit" class="btn rounded-pill px-4" 
+                        [class.btn-primary]="!editingId" 
+                        [class.btn-warning]="editingId"
+                        [disabled]="feedbackForm.invalid">
+                  {{ editingId ? 'Update Comment' : 'Submit Comment' }}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
